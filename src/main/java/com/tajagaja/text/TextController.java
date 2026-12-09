@@ -17,17 +17,20 @@ public class TextController {
         this.repository = repository;
     }
 
+    // 목록 조회
     @GetMapping
     public List<TypingText> list() {
         return repository.findAll();
     }
 
+    // 글 하나 조회
     @GetMapping("/{id}")
     public TypingText get(@PathVariable Long id) {
         return repository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "글이 없어요"));
     }
 
+    // 내 글 추가
     @PostMapping
     public TypingText add(@RequestBody AddTextRequest req) {
         if (req.content() == null || req.content().isBlank()) {
@@ -36,12 +39,12 @@ public class TextController {
         return repository.save(id -> CustomText.of(id, req.title(), req.content()));
     }
 
+    // 글 삭제
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id) {
         TypingText text = repository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "글이 없어요"));
-        // 기본 글(SONG)은 삭제 불가
         if (!"CUSTOM".equals(text.getCategory())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "기본 글은 삭제할 수 없어요");
         }
